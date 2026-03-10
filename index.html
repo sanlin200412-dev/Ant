@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Training Guide for Interns</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --primary: #ff4d94; }
+        body { font-family: 'Pyidaungsu', sans-serif; background: #fdf2f7; margin: 0; padding: 15px; }
+        header { text-align: center; margin-bottom: 25px; }
+        
+        /* Grid setup for Dynamic Buttons */
+        #button-container { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); 
+            gap: 12px; 
+        }
+
+        .nav-card {
+            background: white; border-radius: 15px; padding: 20px 10px;
+            text-align: center; cursor: pointer; border: 1px solid #ffc2d1;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05); transition: 0.3s;
+        }
+        .nav-card:active { transform: scale(0.95); }
+        .nav-card i { font-size: 28px; color: var(--primary); margin-bottom: 8px; }
+        .nav-card p { margin: 0; font-weight: bold; font-size: 13px; color: #333; }
+
+        /* Full Screen Detail View */
+        #detail-view { 
+            display: none; position: fixed; top: 0; left: 0; 
+            width: 100%; height: 100%; background: white; z-index: 1000;
+            overflow-y: auto; padding: 20px; box-sizing: border-box;
+        }
+        .back-btn { background: #333; color: white; padding: 10px 15px; border-radius: 8px; display: inline-block; margin-bottom: 20px; }
+        .detail-img { width: 100%; border-radius: 12px; margin-top: 15px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .detail-text { line-height: 1.6; font-size: 16px; white-space: pre-wrap; margin-top: 15px; }
+
+        /* Floating Plus Button */
+        .fab {
+            position: fixed; bottom: 25px; right: 25px;
+            background: var(--primary); color: white; width: 55px; height: 55px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 24px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h2 style="color: var(--primary);">🌸 လူသစ်လေးများအတွက် လမ်းညွှန် 🌸</h2>
+    <p>လိုအပ်တဲ့ ခေါင်းစဉ်ကို နှိပ်ပြီး ဖတ်ကြည့်ပါ</p >
+</header>
+
+<div id="button-container">
+    <p id="loading">ဒေတာများ ဆွဲယူနေပါသည်...</p >
+</div>
+
+<div id="detail-view">
+    <div class="back-btn" onclick="closeDetail()"><i class="fas fa-chevron-left"></i> နောက်သို့</div>
+    <h2 id="title-display" style="color: var(--primary); border-bottom: 2px solid #ffc2d1; padding-bottom: 10px;"></h2>
+    <div id="content-display" class="detail-text"></div>
+    < img id="image-display" class="detail-img" src="" style="display:none;">
+</div>
+
++
+
+<script>
+    const apiURL = 'မင်းရဲ့_DEPLOY_လုပ်ထားတဲ့_WEB_APP_URL_ကို_ဒီမှာထည့်ပါ';
+    let allData = [];
+
+    // Fetch data from Google Sheets
+    fetch(apiURL)
+    .then(res => res.json())
+    .then(data => {
+        allData = data;
+        renderButtons(data);
+    })
+    .catch(err => {
+        document.getElementById('loading').innerText = "ဒေတာဆွဲလို့ မရပါဘူး။ URL မှန်မမှန် စစ်ပေးပါ။";
+    });
+
+    function renderButtons(data) {
+        const container = document.getElementById('button-container');
+        container.innerHTML = ''; // Clear loading text
+
+        data.forEach((item, index) => {
+            const card = document.createElement('div');
+            card.className = 'nav-card';
+            card.innerHTML = `
+                <i class="fas fa-lightbulb"></i>
+                <p>${item.category}</p >
+            `;
+            card.onclick = () => showDetail(index);
+            container.appendChild(card);
+        });
+    }
+
+    function showDetail(index) {
+        const item = allData[index];
+        document.getElementById('detail-view').style.display = 'block';
+        document.getElementById('title-display').innerText = item.category;
+        document.getElementById('content-display').innerText = item.content;
+        
+        const img = document.getElementById('image-display');
+        if(item.image && item.image.startsWith('http')) {
+            img.src = item.image;
+            img.style.display = 'block';
+        } else {
+            img.style.display = 'none';
+        }
+    }
+
+    function closeDetail() {
+        document.getElementById('detail-view').style.display = 'none';
+    }
+</script>
+
+</body>
+</html>
